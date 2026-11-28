@@ -2,20 +2,20 @@
 
 把 PenMods QML 插件 `words_plugin`（Qt/QML，320x170）移植为有道词典笔 **Falcon / QuickJS mini-app**（PenOS）。深色现代界面，全部尺寸用视口单位，跨机型自适应。
 
-![首页](shots/home.png)
+![首页](shots/preview_home.png)
 
 ## 功能
 
 - **三本词库**：英语四级 1635 词 / 高考英语 2123 词 / 高中英语词组-维基词典 249 词，合计 4007 条，内置离线可查
 - **学习**：先自评「认识 / 不认识」再露出释义，认识的词本轮需累计答对 2 次、不认识的需 4 次，未达标随机插回队列
-- **巩固**：学习队列走完自动进入四选一，答对变绿自动下一题，答错标红留在本题
+- **巩固**：学习队列走完自动进入四选一（AB 在上、CD 在下，选项区域可上下滑动），答对变绿自动下一题，答错标红留在本题
 - **结算**：答对 / 需加强 / 正确率三栏统计，一键回首页
 - **续学**：中途退出保存会话，下次启动弹「继续上次学习 / 重新开始」
 - **设置**：每轮词数 5/10/15/20、选择模式（混合 / 中选英 / 英选中）、题目难度（高难优先）
 
 | 学习 | 巩固 | 结算 |
 | --- | --- | --- |
-| ![学习](shots/s1.png) | ![巩固](shots/s6.png) | ![结算](shots/summary.png) |
+| ![学习](shots/s3.png) | ![巩固](shots/preview_review_scroll.png) | ![结算](shots/summary.png) |
 
 ## 快速开始
 
@@ -28,11 +28,11 @@ npm install
 # 2. 静态校验（26 项：appid、页注册、词库完整性、无 px、无 emoji 等）
 npm run check
 
-# 3. 构建，产出 <appid>.1_1_2.amr
+# 3. 构建，产出 <appid>.1_1_3.amr
 npm run build
 
 # 4. 安装到设备（构建产物落在 data/ 目录，已随仓库提供现成包）
-adb push data/8000000000765868.1_1_2.amr /data/local/tmp/w.amr
+adb push data/8000000000765868.1_1_3.amr /data/local/tmp/w.amr
 adb shell "miniapp_cli uninstall 8000000000765868"
 adb shell "miniapp_cli install /data/local/tmp/w.amr"
 adb shell "miniapp_cli start 8000000000765868"

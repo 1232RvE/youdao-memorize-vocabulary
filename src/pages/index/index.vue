@@ -131,16 +131,18 @@
           <text class="button-text">{{ isLastOfStudy ? '进入巩固' : '继续' }}</text>
         </view>
       </view>
-      <view v-else class="choices">
-        <view class="choice-row" v-for="(row, ri) in choiceRows" :key="'r' + ri">
-          <view v-for="(choice, ci) in row" :key="choice.id" :class="choiceClass(ri * 2 + ci) + (ci === 1 ? ' choice-last' : '')" @touchstart="onDown('c' + (ri * 2 + ci))" @touchend="onUp('c' + (ri * 2 + ci), pickChoice)" @touchcancel="onCancel">
-            <view class="choice-badge">
-              <text class="choice-badge-text">{{ choiceLetter(ri * 2 + ci) }}</text>
+      <scroller v-else :key="'choices-' + progressIndex" class="choice-scroll" scroll-direction="vertical" @scroll="onCancel">
+        <view class="choices">
+          <view class="choice-row" v-for="(row, ri) in choiceRows" :key="'r' + ri">
+            <view v-for="(choice, ci) in row" :key="choice.id" :class="choiceClass(ri * 2 + ci) + (ci === 1 ? ' choice-last' : '')" @touchstart="onDown('c' + (ri * 2 + ci))" @touchend="onUp('c' + (ri * 2 + ci), pickChoice)" @touchcancel="onCancel">
+              <view class="choice-badge">
+                <text class="choice-badge-text">{{ choiceLetter(ri * 2 + ci) }}</text>
+              </view>
+              <text :class="direction === 0 ? 'choice-text' : 'choice-word'">{{ choiceText(choice) }}</text>
             </view>
-            <text :class="direction === 0 ? 'choice-text' : 'choice-word'">{{ choiceText(choice) }}</text>
           </view>
         </view>
-      </view>
+      </scroller>
     </view>
 
     <view v-else-if="page === 'summary'" class="summary">
@@ -237,7 +239,7 @@ export default {
       if (this.page === 'study') return this.revealed ? '核对释义后点击继续' : '先回忆释义，再选择';
       if (this.page === 'review') {
         if (this.engine && this.engine.correctPick >= 0) return '答对了';
-        return this.direction === 1 ? '选择对应的单词' : '选择正确释义';
+        return this.direction === 1 ? '选择对应的单词 · 可上下滑动' : '选择正确释义 · 可上下滑动';
       }
       return '';
     }
@@ -440,29 +442,29 @@ export default {
 
 .bad { color: #e07a63; }
 
-.actions { width: 100%; height: 15vh; flex-direction: row; margin-top: 2.2vh; }
+.actions { width: 100%; height: 18vh; flex-direction: row; margin-top: 2.2vh; }
 
 .primary {
   flex: 1;
-  height: 15vh;
+  height: 18vh;
   align-items: center;
   justify-content: center;
-  border-radius: 7.5vh;
+  border-radius: 9vh;
   background-color: #3f6fd8;
   background-image: linear-gradient(to bottom, #4d7fe6, #3862c6);
 }
 
 .secondary {
   flex: 1;
-  height: 15vh;
+  height: 18vh;
   margin-left: 1.6vw;
   align-items: center;
   justify-content: center;
-  border-radius: 7.5vh;
+  border-radius: 9vh;
   background-color: #1a2434;
 }
 
-.button-text { color: #ffffff; font-size: 5.6vh; font-weight: bold; }
+.button-text { color: #ffffff; font-size: 6.2vh; font-weight: bold; }
 
 .pressed { opacity: 0.5; }
 
@@ -599,18 +601,18 @@ export default {
 
 .resume-btn {
   width: 100%;
-  height: 14vh;
+  height: 17vh;
   margin-top: 2.2vh;
   align-items: center;
   justify-content: center;
-  border-radius: 7vh;
+  border-radius: 8.5vh;
 }
 
 .resume-btn-solid { background-color: #3f6fd8; }
 
 .resume-btn-ghost { background-color: #1a2434; }
 
-.resume-btn-text { color: #ffffff; font-size: 5.2vh; font-weight: bold; }
+.resume-btn-text { color: #ffffff; font-size: 6.2vh; font-weight: bold; }
 
 /* ---------- 学习 / 复习 ---------- */
 .session {
@@ -677,14 +679,14 @@ export default {
 
 .hint { margin-top: 2vh; color: #8698b0; font-size: 4.8vh; }
 
-.rating { width: 100%; height: 14vh; flex-direction: row; }
+.rating { width: 100%; height: 18vh; flex-direction: row; }
 
 .rate {
   flex: 1;
-  height: 14vh;
+  height: 18vh;
   align-items: center;
   justify-content: center;
-  border-radius: 7vh;
+  border-radius: 9vh;
 }
 
 .rate-left { margin-right: 1.6vw; }
@@ -695,14 +697,16 @@ export default {
 
 .wide { background-color: #3f6fd8; }
 
-/* 巩固：2*2 选项网格 */
-.choices { width: 100%; height: 42vh; flex-direction: column; justify-content: space-between; }
+/* 巩固：题干固定，选项区域纵向滚动 */
+.choice-scroll { width: 100%; height: 42vh; }
 
-.choice-row { width: 100%; height: 20vh; flex-direction: row; align-items: center; }
+.choices { width: 100%; height: 54vh; flex-direction: column; justify-content: space-between; padding-bottom: 2vh; }
+
+.choice-row { width: 100%; height: 25vh; flex-direction: row; align-items: center; }
 
 .choice {
   flex: 1;
-  height: 20vh;
+  height: 25vh;
   flex-direction: row;
   align-items: center;
   margin-right: 1.6vw;
@@ -735,8 +739,8 @@ export default {
   flex: 1;
   margin-left: 1.6vw;
   color: #dde8f5;
-  font-size: 4.8vh;
-  lines: 2;
+  font-size: 5.6vh;
+  lines: 3;
   text-overflow: ellipsis;
 }
 
@@ -744,9 +748,9 @@ export default {
   flex: 1;
   margin-left: 1.6vw;
   color: #ffffff;
-  font-size: 5vh;
+  font-size: 5.8vh;
   font-weight: bold;
-  lines: 1;
+  lines: 2;
   text-overflow: ellipsis;
 }
 
@@ -773,10 +777,10 @@ export default {
 
 .home-btn {
   width: 42vw;
-  height: 14vh;
+  height: 17vh;
   align-items: center;
   justify-content: center;
-  border-radius: 7vh;
+  border-radius: 8.5vh;
   background-color: #3f6fd8;
   background-image: linear-gradient(to bottom, #4d7fe6, #3862c6);
 }
